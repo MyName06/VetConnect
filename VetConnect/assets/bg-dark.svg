@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 420 420">
+  <rect width="420" height="420" fill="#181e27"/>
+  <g fill="none" stroke="#2a3545" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.72">
+    <!-- Paw print (top-left) -->
+    <g transform="translate(36,34) scale(0.95)">
+      <ellipse cx="16" cy="22" rx="6.5" ry="5" fill="#232d3b" stroke="none"/>
+      <circle cx="8" cy="14" r="2.7" fill="#232d3b" stroke="none"/>
+      <circle cx="13.5" cy="10" r="2.9" fill="#232d3b" stroke="none"/>
+      <circle cx="19.5" cy="10" r="2.9" fill="#232d3b" stroke="none"/>
+      <circle cx="24" cy="14" r="2.7" fill="#232d3b" stroke="none"/>
+    </g>
+    <!-- Stethoscope (top-center) -->
+    <g transform="translate(175,30) scale(0.95)">
+      <path d="M8 4v7a7 7 0 0 0 14 0V4"/>
+      <path d="M15 18v5a5 5 0 0 0 10 0v-4"/>
+      <circle cx="25" cy="17" r="2.5"/>
+    </g>
+    <!-- Medicine bottle (top-right) -->
+    <g transform="translate(325,32) scale(0.95)">
+      <rect x="7" y="9" width="14" height="18" rx="3"/>
+      <rect x="9" y="4" width="10" height="5" rx="1"/>
+      <path d="M14 15v6M11 18h6"/>
+    </g>
+    <!-- Bone (mid-left) -->
+    <g transform="translate(95,140) rotate(-25) scale(0.9)">
+      <path d="M6 10a3 3 0 1 1 2.5-4.7h11A3 3 0 1 1 22 10a3 3 0 1 1-2.5 4.7h-11A3 3 0 1 1 6 10z"/>
+    </g>
+    <!-- Heart with medical plus (center) -->
+    <g transform="translate(235,142) scale(0.95)">
+      <path d="M15 26s-10-6.4-10-13.5A5.5 5.5 0 0 1 15 8.8a5.5 5.5 0 0 1 10 3.7C25 19.6 15 26 15 26z"/>
+      <path d="M15 12v6M12 15h6"/>
+    </g>
+    <!-- Paw print (mid-right) -->
+    <g transform="translate(350,185) scale(0.95)">
+      <ellipse cx="16" cy="22" rx="6.5" ry="5" fill="#232d3b" stroke="none"/>
+      <circle cx="8" cy="14" r="2.7" fill="#232d3b" stroke="none"/>
+      <circle cx="13.5" cy="10" r="2.9" fill="#232d3b" stroke="none"/>
+      <circle cx="19.5" cy="10" r="2.9" fill="#232d3b" stroke="none"/>
+      <circle cx="24" cy="14" r="2.7" fill="#232d3b" stroke="none"/>
+    </g>
+    <!-- Stethoscope (bottom-left) -->
+    <g transform="translate(45,275) scale(0.95)">
+      <path d="M8 4v7a7 7 0 0 0 14 0V4"/>
+      <path d="M15 18v5a5 5 0 0 0 10 0v-4"/>
+      <circle cx="25" cy="17" r="2.5"/>
+    </g>
+    <!-- Medicine bottle (bottom-center) -->
+    <g transform="translate(185,295) scale(0.95)">
+      <rect x="7" y="9" width="14" height="18" rx="3"/>
+      <rect x="9" y="4" width="10" height="5" rx="1"/>
+      <path d="M14 15v6M11 18h6"/>
+    </g>
+    <!-- Bone (bottom-right) -->
+    <g transform="translate(305,315) rotate(20) scale(0.9)">
+      <path d="M6 10a3 3 0 1 1 2.5-4.7h11A3 3 0 1 1 22 10a3 3 0 1 1-2.5 4.7h-11A3 3 0 1 1 6 10z"/>
+    </g>
+  </g>
+</svg>

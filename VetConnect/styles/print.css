@@ -1,0 +1,56 @@
+@media print {
+  #bar, #side, #sideTg, .noprint, body::before, #vcMobWrap, #prMobWrap {
+    display: none !important;
+  }
+  #vcA4Wrap, #prA4Wrap {
+    display: block !important;
+    overflow: visible !important;
+  }
+  body {
+    background: #fff !important;
+    background-image: none !important;
+    color: #1A2029 !important;
+  }
+  body > main:not(#vVac):not(#vPront):not(#vRel) {
+    display: none !important;
+  }
+  #vVac, #vPront {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  #prPages .paper {
+    break-after: page;
+    margin: 0 auto;
+  }
+  .paper {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    width: 210mm;
+    height: 296.5mm;
+  }
+  .paper input::placeholder,
+  .paper textarea::placeholder {
+    color: transparent !important;
+  }
+  #vRel {
+    --bg: #fff;
+    --card: #fff;
+    --tx: #1A2029;
+    --mu: #5A6A7A;
+    --bd: #d5dce4;
+    --bk: #fde8e8;
+    --bkx: #9b1c1c;
+    margin: 0 !important;
+    max-width: none !important;
+    padding: 14mm !important;
+    color: #1A2029;
+  }
+  #vRel .card, #vRel .rb, #vRel .rli { break-inside: avoid; }
+  #vRel .rsec { break-after: avoid; }
+  @page {
+    size: A4;
+    margin: 0;
+  }
+}
