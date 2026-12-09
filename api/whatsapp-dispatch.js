@@ -1,15 +1,17 @@
+import crypto from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
+import {
+  obterCredenciaisMetaPorClinica,
+  enviarTextoMeta
+} from './_lib/meta-client.js';
 
 const supabaseAdmin = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY
 );
 
-const WHATSAPP_TOKEN = process.env.WHATSAPP_CLOUD_TOKEN;
-const WHATSAPP_PHONE_ID = process.env.WHATSAPP_PHONE_NUMBER_ID;
-
 function preencherVariaveis(texto, dados) {
-  return texto
+  return String(texto || '')
     .replaceAll('{tutor}', dados.tutor || '')
     .replaceAll('{paciente}', dados.paciente || '')
     .replaceAll('{data}', dados.data || '')
@@ -18,26 +20,6 @@ function preencherVariaveis(texto, dados) {
     .replaceAll('{vacina}', dados.vacina || '')
     .replaceAll('{clinica}', dados.clinica || '');
 }
-
-async function enviarWhatsappCloud(telefoneDestino, mensagem) {
-  const numeroLimpo = '55' + telefoneDestino.replace(/\D/g, '');
-  const resp = await fetch(`https://graph.facebook.com/v20.0/${WHATSAPP_PHONE_ID}/messages`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${WHATSAPP_TOKEN}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      messaging_product: 'whatsapp',
-      to: numeroLimpo,
-      type: 'text',
-      text: { body: mensagem }
-    })
-  });
-  return resp.ok;
-}
-
-import crypto from 'node:crypto';
 
 function cronAutorizado(authHeader, secret) {
   if (!authHeader || !secret) return false;
@@ -58,9 +40,16 @@ export default async function handler(req, res) {
     .select('*, clinics(nome_fantasia)')
     .eq('ativo', true);
 
+  const cacheCreds = new Map();
   let enviados = 0;
 
   for (const tpl of templates || []) {
+    if (!cacheCreds.has(tpl.clinic_id)) {
+      cacheCreds.set(tpl.clinic_id, await obterCredenciaisMetaPorClinica(supabaseAdmin, tpl.clinic_id));
+    }
+    const creds = cacheCreds.get(tpl.clinic_id);
+    if (!creds) continue;
+
     const alvoData = new Date();
     alvoData.setDate(alvoData.getDate() + tpl.dias_antecedencia);
     const dataISO = alvoData.toISOString().split('T')[0];
@@ -74,6 +63,9 @@ export default async function handler(req, res) {
         .eq('status', 'agendado');
 
       for (const c of consultas || []) {
+        const tel = c.pacientes?.tutor_telefone;
+        if (!tel) continue;
+
         const msg = preencherVariaveis(tpl.texto, {
           tutor: c.pacientes?.tutor_nome,
           paciente: c.pacientes?.nome,
@@ -88,12 +80,17 @@ export default async function handler(req, res) {
           template_id: tpl.id,
           referencia_id: c.id,
           tipo_referencia: 'agendamento',
-          telefone: c.pacientes?.tutor_telefone,
+          telefone: tel,
           mensagem_enviada: msg
         });
 
-        if (!dupError && c.pacientes?.tutor_telefone) {
-          const ok = await enviarWhatsappCloud(c.pacientes.tutor_telefone, msg);
+        if (!dupError) {
+          const ok = await enviarTextoMeta({
+            phoneNumberId: creds.phone_number_id,
+            accessToken: creds.access_token,
+            to: tel,
+            text: msg
+          });
           if (ok) enviados++;
         }
       }
@@ -107,6 +104,9 @@ export default async function handler(req, res) {
         .eq('data_reforco', dataISO);
 
       for (const v of vacinas || []) {
+        const tel = v.pacientes?.tutor_telefone;
+        if (!tel) continue;
+
         const msg = preencherVariaveis(tpl.texto, {
           tutor: v.pacientes?.tutor_nome,
           paciente: v.pacientes?.nome,
@@ -120,12 +120,17 @@ export default async function handler(req, res) {
           template_id: tpl.id,
           referencia_id: v.id,
           tipo_referencia: 'vacina',
-          telefone: v.pacientes?.tutor_telefone,
+          telefone: tel,
           mensagem_enviada: msg
         });
 
-        if (!dupError && v.pacientes?.tutor_telefone) {
-          const ok = await enviarWhatsappCloud(v.pacientes.tutor_telefone, msg);
+        if (!dupError) {
+          const ok = await enviarTextoMeta({
+            phoneNumberId: creds.phone_number_id,
+            accessToken: creds.access_token,
+            to: tel,
+            text: msg
+          });
           if (ok) enviados++;
         }
       }

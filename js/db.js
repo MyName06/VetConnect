@@ -459,3 +459,47 @@ function conectar() {
     if (!$("vVac").hidden && typeof renderVac === "function") renderVac();
   }, () => {}));
 }
+
+// Sincronização em tempo real com Supabase (reflete agendamentos/confirmações feitos pelo WhatsApp)
+let canalAgendaRealtime = null;
+window.iniciarRealtimeAgendaSupabase = function (clinicId) {
+  if (!window.supabaseClient || !clinicId || typeof window.supabaseClient.channel !== "function") return;
+  if (canalAgendaRealtime) {
+    try { window.supabaseClient.removeChannel(canalAgendaRealtime); } catch (e) {}
+  }
+  canalAgendaRealtime = window.supabaseClient
+    .channel("agenda-wpp-realtime-" + clinicId)
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "agendamentos",
+        filter: "clinic_id=eq." + clinicId
+      },
+      payload => {
+        const reg = payload.new;
+        if (!reg || !reg.hora || !reg.data) return;
+        const profId = reg.profissional_id || reg.prof;
+        const k = key(profId, reg.data, reg.hora);
+        if (payload.eventType === "DELETE") {
+          delete marcados[k];
+        } else {
+          marcados[k] = {
+            ...(marcados[k] || {}),
+            id: reg.id,
+            prof: profId,
+            data: reg.data,
+            hora: reg.hora,
+            pacId: reg.paciente_id || marcados[k]?.pacId,
+            procId: reg.procedimento_id || marcados[k]?.procId,
+            slots: reg.duracao_blocos || marcados[k]?.slots || 1,
+            status: reg.status
+          };
+        }
+        if (typeof render === "function") render();
+        if (typeof window.atualizaKpisHub === "function") window.atualizaKpisHub();
+      }
+    )
+    .subscribe();
+};

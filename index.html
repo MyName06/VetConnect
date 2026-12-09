@@ -255,9 +255,41 @@
     </div>
   </details>
 
-  <details class="cfg-sec" id="secWpp" data-tags="whatsapp mensagens disparo automatico confirmacao consulta vacina template">
-    <summary class="cfg-hd"><span><b>Mensagens e WhatsApp</b><small>Modelos padrões automáticos e variáveis dinâmicas</small></span><span class="cfg-chev">▾</span></summary>
+  <details class="cfg-sec" id="secWpp" data-tags="whatsapp mensagens disparo automatico confirmacao consulta vacina template meta api token phone">
+    <summary class="cfg-hd"><span><b>Mensagens e WhatsApp</b><small>Conexão API Oficial (Meta), modelos automáticos e agendamento online</small></span><span class="cfg-chev">▾</span></summary>
     <div class="cfg-body">
+      <div class="card" style="margin-top:8px;margin-bottom:14px;background:var(--bg)">
+        <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div>
+            <b>Conexão API Oficial (Meta Cloud API)</b>
+            <small style="display:block;color:var(--mu);font-size:12px">Cada clínica conecta seu próprio número e token permanente sem conflito.</small>
+          </div>
+          <span class="tag" id="metaConnBadge">Verificando…</span>
+        </div>
+
+        <div class="dg" style="margin-top:10px">
+          <label class="lb">Phone Number ID (Meta)<input id="metaPhoneId" inputmode="numeric" placeholder="Ex.: 104829384719283" autocomplete="off"></label>
+          <label class="lb">Token Permanente (Access Token)<input id="metaToken" type="password" placeholder="EAABsbCS1iHgBO..." autocomplete="new-password"></label>
+          <label class="lb">App Secret (opcional)<input id="metaAppSecret" type="password" placeholder="Chave secreta do App Meta" autocomplete="new-password"></label>
+          <label class="lb">Número de exibição<input id="metaNumeroExib" placeholder="Ex.: +55 35 99999-0000" autocomplete="off"></label>
+        </div>
+
+        <div class="note" style="margin-top:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--card)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="font-size:12px"><b>URL do Webhook (Meta):</b> <code id="metaWebhookUrl">/api/whatsapp-webhook</code></span>
+            <button type="button" class="s" id="btnCopiarWebhook" style="padding:4px 10px;font-size:12px">Copiar URL</button>
+          </div>
+          <small style="display:block;color:var(--mu);margin-top:4px">Assine o campo <b>messages</b> no painel Meta for Developers para ativar o agendamento interativo e as confirmações automáticas.</small>
+        </div>
+
+        <div class="err" id="metaCfgErr"></div>
+        <div class="note" id="metaCfgOk" style="color:var(--ac);font-weight:500"></div>
+        <div class="btns" style="margin-top:8px">
+          <button type="button" class="s" id="btnDesconectarMeta" hidden>Desconectar número</button>
+          <button type="button" class="p" id="btnSalvarMeta">Salvar e Testar Conexão</button>
+        </div>
+      </div>
+
       <div class="row" style="justify-content:space-between;align-items:center;margin-top:8px">
         <span class="note" style="margin:0">Configure os textos padrões enviados pelo WhatsApp da clínica.</span>
         <button type="button" class="p" id="btnNovoTplWpp">+ Novo tipo de mensagem</button>

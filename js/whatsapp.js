@@ -47,6 +47,139 @@
     return '<span class="badge-wpp-enviado" title="Último disparo em ' + dFmt + " às " + hFmt + '">✓ WhatsApp enviado em ' + dFmt + "</span>";
   };
 
+
+  // ---- Configurações: Conexão Multi-Tenant Meta Cloud API ----
+  async function getAuthHeadersWpp() {
+    const hdrs = { "Content-Type": "application/json" };
+    if (window.supabaseClient && window.supabaseClient.auth) {
+      const { data: sData } = await window.supabaseClient.auth.getSession();
+      if (sData?.session?.access_token) {
+        hdrs.Authorization = "Bearer " + sData.session.access_token;
+      }
+    }
+    return hdrs;
+  }
+
+  window.initMetaConfigUI = async function () {
+    const badge = $("metaConnBadge");
+    const urlEl = $("metaWebhookUrl");
+    if (!badge) return;
+
+    if (urlEl && typeof location !== "undefined" && location.origin && location.origin !== "null") {
+      urlEl.textContent = location.origin + "/api/whatsapp-webhook";
+    }
+
+    $("metaCfgErr").textContent = "";
+    $("metaCfgOk").textContent = "";
+
+    try {
+      const hdrs = await getAuthHeadersWpp();
+      if (!hdrs.Authorization) {
+        badge.textContent = "Modo local (sem sessão Supabase)";
+        badge.className = "tag";
+        return;
+      }
+      const resp = await fetch("/api/whatsapp-config", { headers: hdrs });
+      if (!resp.ok) {
+        badge.textContent = "Não configurado";
+        badge.className = "tag";
+        return;
+      }
+      const info = await resp.json();
+      if (info.conectado) {
+        badge.textContent = "Conectado" + (info.numero_exibicao ? " · " + info.numero_exibicao : "");
+        badge.className = "tag on";
+        $("metaPhoneId").value = info.phone_number_id || "";
+        $("metaNumeroExib").value = info.numero_exibicao || "";
+        $("metaToken").placeholder = "•••••••••••• (salvo no servidor — preencha apenas para trocar)";
+        if (info.tem_app_secret) {
+          $("metaAppSecret").placeholder = "•••••••••••• (salvo no servidor)";
+        }
+        $("btnDesconectarMeta").hidden = false;
+      } else {
+        badge.textContent = "Não configurado";
+        badge.className = "tag";
+        $("btnDesconectarMeta").hidden = true;
+      }
+    } catch (e) {
+      badge.textContent = "Offline / Local";
+      badge.className = "tag";
+    }
+  };
+
+  if ($("btnCopiarWebhook")) {
+    $("btnCopiarWebhook").onclick = async () => {
+      const txt = $("metaWebhookUrl")?.textContent || "";
+      try {
+        await navigator.clipboard.writeText(txt);
+        $("metaCfgOk").textContent = "URL do Webhook copiada para a área de transferência!";
+        setTimeout(() => { if ($("metaCfgOk")) $("metaCfgOk").textContent = ""; }, 3000);
+      } catch (e) {}
+    };
+  }
+
+  if ($("btnSalvarMeta")) {
+    $("btnSalvarMeta").onclick = async () => {
+      const bt = $("btnSalvarMeta");
+      $("metaCfgErr").textContent = "";
+      $("metaCfgOk").textContent = "";
+
+      const phone_number_id = $("metaPhoneId").value.trim();
+      const access_token = $("metaToken").value.trim();
+      const app_secret = $("metaAppSecret").value.trim();
+      const numero_exibicao = $("metaNumeroExib").value.trim();
+
+      if (!phone_number_id) {
+        $("metaCfgErr").textContent = "Informe o Phone Number ID da clínica.";
+        return;
+      }
+
+      const hdrs = await getAuthHeadersWpp();
+      if (!hdrs.Authorization) {
+        $("metaCfgErr").textContent = "Conecte o projeto ao Supabase Auth para salvar credenciais da API Meta no servidor.";
+        return;
+      }
+
+      bt.disabled = true;
+      bt.textContent = "Validando na Meta…";
+      try {
+        const resp = await fetch("/api/whatsapp-config", {
+          method: "POST",
+          headers: hdrs,
+          body: JSON.stringify({ phone_number_id, access_token, app_secret, numero_exibicao })
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          $("metaCfgErr").textContent = data.error || "Falha ao validar conexão com a Meta.";
+          return;
+        }
+        $("metaToken").value = "";
+        $("metaAppSecret").value = "";
+        $("metaCfgOk").textContent = "Conexão com a WhatsApp Cloud API validada e salva com segurança!";
+        await window.initMetaConfigUI();
+      } catch (e) {
+        $("metaCfgErr").textContent = "Erro de rede ao conectar com /api/whatsapp-config.";
+      } finally {
+        bt.disabled = false;
+        bt.textContent = "Salvar e Testar Conexão";
+      }
+    };
+  }
+
+  if ($("btnDesconectarMeta")) {
+    $("btnDesconectarMeta").onclick = () => confirma($("btnDesconectarMeta"), "Desconectar número", async () => {
+      const hdrs = await getAuthHeadersWpp();
+      if (!hdrs.Authorization) return;
+      await fetch("/api/whatsapp-config", { method: "DELETE", headers: hdrs });
+      $("metaPhoneId").value = "";
+      $("metaToken").value = "";
+      $("metaAppSecret").value = "";
+      $("metaNumeroExib").value = "";
+      $("metaCfgOk").textContent = "Número desconectado.";
+      await window.initMetaConfigUI();
+    });
+  }
+
   // ---- Configurações: Modelos de Mensagens ----
   window.initWhatsappTemplates = async function () {
     if (!Object.keys(wppTemplates).length) {

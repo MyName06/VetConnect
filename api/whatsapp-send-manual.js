@@ -1,4 +1,9 @@
 import { createClient } from '@supabase/supabase-js';
+import {
+  obterCredenciaisMetaPorClinica,
+  enviarTextoMeta,
+  formatarTelefoneE164BR
+} from './_lib/meta-client.js';
 
 const supabaseAdmin = createClient(
   process.env.SUPABASE_URL,
@@ -22,6 +27,13 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: 'Sessão inválida' });
   }
 
+  const credenciais = await obterCredenciaisMetaPorClinica(supabaseAdmin, user.id);
+  if (!credenciais) {
+    return res.status(400).json({
+      error: 'API Oficial do WhatsApp não configurada para esta clínica. Configure em Configurações > Mensagens e WhatsApp.'
+    });
+  }
+
   const { template_id, referencia_id, tipo_referencia, telefone, mensagem } = req.body || {};
 
   if (!TIPOS_PERMITIDOS.has(tipo_referencia)) {
@@ -32,36 +44,25 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Identificador de referência inválido' });
   }
 
-  const digitosTel = String(telefone || '').replace(/\D/g, '');
-  if (digitosTel.length < 10 || digitosTel.length > 13) {
+  const numeroLimpo = formatarTelefoneE164BR(telefone);
+  if (!numeroLimpo || numeroLimpo.length < 12 || numeroLimpo.length > 13) {
     return res.status(400).json({ error: 'Telefone inválido' });
   }
-  const numeroLimpo = digitosTel.startsWith('55') && digitosTel.length >= 12 ? digitosTel : '55' + digitosTel;
 
   const textoMsg = String(mensagem || '').trim();
   if (!textoMsg || textoMsg.length > 1500) {
     return res.status(400).json({ error: 'Mensagem vazia ou excede o limite de 1500 caracteres' });
   }
 
-  const wppResp = await fetch(
-    `https://graph.facebook.com/v20.0/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`,
-    {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${process.env.WHATSAPP_CLOUD_TOKEN}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        messaging_product: 'whatsapp',
-        to: numeroLimpo,
-        type: 'text',
-        text: { body: textoMsg }
-      })
-    }
-  );
+  const ok = await enviarTextoMeta({
+    phoneNumberId: credenciais.phone_number_id,
+    accessToken: credenciais.access_token,
+    to: numeroLimpo,
+    text: textoMsg
+  });
 
-  if (!wppResp.ok) {
-    return res.status(502).json({ error: 'Falha ao comunicar com a API do WhatsApp' });
+  if (!ok) {
+    return res.status(502).json({ error: 'Falha ao comunicar com a API do WhatsApp da Meta' });
   }
 
   const tplValido = template_id && /^[0-9a-f-]{36}$/i.test(String(template_id)) ? String(template_id) : null;

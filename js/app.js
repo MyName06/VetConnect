@@ -143,7 +143,10 @@ function ir(v) {
   atualizaSide(v);
   montaTabs(v);
   if (v === "vHub" && typeof window.atualizaKpisHub === "function") window.atualizaKpisHub();
-  if (v === "vCfg" && typeof window.initWhatsappTemplates === "function") window.initWhatsappTemplates();
+  if (v === "vCfg") {
+    if (typeof window.initMetaConfigUI === "function") window.initMetaConfigUI();
+    if (typeof window.initWhatsappTemplates === "function") window.initWhatsappTemplates();
+  }
 }
 
 // Navegação dos cards do Dashboard e botões de retorno
